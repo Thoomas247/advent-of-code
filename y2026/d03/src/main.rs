@@ -7,7 +7,7 @@ fn is_tree(c: u8) -> bool {
     c == b'#'
 }
 
-fn thing_at(map: &Vec<u8>, num_cols: isize, num_rows: isize, col: isize, row: isize) -> u8 {
+fn thing_at(map: &[u8], num_cols: isize, num_rows: isize, col: isize, row: isize) -> u8 {
     if col < 0 || row < 0 || col >= num_cols || row >= num_rows {
         return b'.';
     }
