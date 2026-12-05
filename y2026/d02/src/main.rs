@@ -6,7 +6,7 @@ use std::{
 const NUM_COLORS: u64 = 6;
 
 fn color_score(c: char) -> u64 {
-    return match c {
+    match c {
         'r' => 0,
         'o' => 1,
         'y' => 2,
@@ -14,11 +14,11 @@ fn color_score(c: char) -> u64 {
         'b' => 4,
         'v' => 5,
         _ => panic!("Invalid color"),
-    };
+    }
 }
 
 fn color_sort_score(c: char) -> u64 {
-    return match c {
+    match c {
         'r' => 0,
         'o' => 5,
         'y' => 4,
@@ -26,7 +26,7 @@ fn color_sort_score(c: char) -> u64 {
         'b' => 2,
         'v' => 1,
         _ => panic!("Invalid color"),
-    };
+    }
 }
 
 fn distance_to(from: char, to: char) -> u64 {
@@ -66,7 +66,7 @@ fn main() {
 
     {
         let mut path: Vec<char> = path.chars().collect();
-        path.sort_by(|a, b| color_sort_score(*a).cmp(&color_sort_score(*b)));
+        path.sort_by_key(|a| color_sort_score(*a));
 
         let mut total = 0;
         let mut from = 'r';

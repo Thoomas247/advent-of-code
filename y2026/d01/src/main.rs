@@ -21,7 +21,7 @@ fn main() {
 
     let mut sorted: Vec<(usize, &u16)> =
         freqs.iter().enumerate().filter(|(_, f)| **f != 0).collect();
-    sorted.sort_by(|(_, a), (_, b)| a.cmp(b));
+    sorted.sort_by_key(|(_, a)| *a);
 
     let highest_mult = sorted.iter().rev().take(3).fold(1, |t, (id, _)| t * id);
     let lowest_mult = sorted.iter().take(3).fold(1, |t, (id, _)| t * id);

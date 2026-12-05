@@ -4,7 +4,7 @@ use std::{
 };
 
 fn is_tree(c: u8) -> bool {
-    return c == b'#';
+    c == b'#'
 }
 
 fn thing_at(map: &Vec<u8>, num_cols: isize, num_rows: isize, col: isize, row: isize) -> u8 {
@@ -13,7 +13,7 @@ fn thing_at(map: &Vec<u8>, num_cols: isize, num_rows: isize, col: isize, row: is
     }
 
     let index = row * num_cols + col;
-    return map[index as usize];
+    map[index as usize]
 }
 
 fn main() {
