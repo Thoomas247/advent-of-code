@@ -1,44 +1,37 @@
-enum TryResult {
-    Fail { at: usize, expected: u8 },
-    Success,
-}
-
-fn try_pattern(barcode: &[u8], pattern: &[u8]) -> TryResult {
-    let mut pattern_index = 0;
-
+fn fits(barcode: &[u8], pattern: &mut [u8]) -> bool {
     for (i, c) in barcode.iter().enumerate() {
-        if *c != b'?' && pattern[pattern_index] != *c {
-            return TryResult::Fail {
-                at: i,
-                expected: *c,
-            };
+        let pattern_len = pattern.len();
+        let pattern_c = &mut pattern[i % pattern_len];
+
+        // pattern slot not filled yet, fill it as needed
+        if *pattern_c == b'?' {
+            *pattern_c = *c;
         }
 
-        pattern_index = (pattern_index + 1) % pattern.len();
+        // pattern slot can be anything, continue
+        if *c == b'?' {
+            continue;
+        }
+
+        // pattern needs to be larger
+        if *pattern_c != *c {
+            return false;
+        }
     }
 
-    TryResult::Success
+    true
 }
 
 fn solve(barcode: &[u8]) -> usize {
-    let mut pattern: Vec<u8> = Vec::with_capacity(barcode.len());
-    pattern.push(b'?');
+    for l in 1..=barcode.len() {
+        let mut pattern = vec![b'?'; l];
 
-    // try pattern
-    while let TryResult::Fail { at, expected } = try_pattern(barcode, &pattern) {
-        let pattern_index = at % pattern.len();
-
-        if pattern[pattern_index] == b'?' {
-            pattern[pattern_index] = expected;
-        } else {
-            // pattern needs expanding
-            let new_len = pattern.len() + 1;
-            pattern.clear();
-            pattern.resize(new_len, b'?');
+        if fits(barcode, &mut pattern) {
+            return l;
         }
     }
 
-    pattern.len()
+    panic!();
 }
 
 fn main() {
