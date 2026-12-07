@@ -50,21 +50,53 @@ fn eval(v: u64, op: &Op) -> u64 {
     }
 }
 
+fn try_eval(v: u64, op: &Op) -> Option<u64> {
+    const MAX_RESULT: u64 = 9999;
+
+    let result = eval(v, &op);
+
+    (result <= MAX_RESULT).then_some(result)
+}
+
 fn main() {
     let input = std::fs::read_to_string("input.txt").expect("Failed to read file");
     let ops: Vec<Op> = input.split_whitespace().map(parse).collect();
 
-    let mut seen: HashSet<u64> = HashSet::from([0]);
-    let mut current: HashSet<u64> = HashSet::from([0]);
+    {
+        let mut seen: HashSet<u64> = HashSet::from([0]);
+        let mut current: HashSet<u64> = HashSet::from([0]);
 
-    for _ in 0..3 {
-        let next: HashSet<u64> = current
-            .iter()
-            .flat_map(|&v| ops.iter().map(move |op| eval(v, op)))
-            .collect();
-        seen.extend(&next);
-        current = next;
+        for _ in 0..3 {
+            let next: HashSet<u64> = current
+                .iter()
+                .flat_map(|&v| ops.iter().map(move |op| eval(v, op)))
+                .collect();
+
+            // remove seen from next before making it current
+            current = next.difference(&seen).copied().collect();
+
+            seen.extend(&next);
+        }
+
+        println!("Part 1: {}", seen.iter().sum::<u64>());
     }
 
-    println!("Sum: {}", seen.iter().sum::<u64>());
+    {
+        let mut seen: HashSet<u64> = HashSet::from([0]);
+        let mut current: HashSet<u64> = HashSet::from([0]);
+
+        while !current.is_empty() {
+            let next: HashSet<u64> = current
+                .iter()
+                .flat_map(|&v| ops.iter().filter_map(move |op| try_eval(v, op)))
+                .collect();
+
+            // remove seen from next before making it current
+            current = next.difference(&seen).copied().collect();
+
+            seen.extend(&next);
+        }
+
+        println!("Part 2: {}", seen.iter().sum::<u64>());
+    }
 }
